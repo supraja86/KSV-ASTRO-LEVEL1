@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSV Astro Club — Level 1 Parent Feedback</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root{
+    --void:#070914;
+    --panel:#0e1226;
+    --panel-2:#131a35;
+    --line:#26305c;
+    --star:#f2f4ff;
+    --muted:#8b92c0;
+    --nebula:#8a5cf6;
+    --cyan:#3fd8e0;
+    --flame:#ff7a45;
+    --gold:#ffcf5c;
+    --ok:#4ee6a0;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at top, #10152e 0%, var(--void) 55%, #030409 100%);
+    color:var(--star);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  #starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+  .wrap{
+    position:relative;
+    z-index:2;
+    max-width:660px;
+    margin:0 auto;
+    padding:28px 16px 80px;
+  }
+
+  .beacon{
+    display:flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:10px;
+  }
+  .beacon .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+  h1{
+    font-family:'Orbitron',sans-serif;
+    font-weight:900;
+    font-size:clamp(24px,6.5vw,32px);
+    line-height:1.18;
+    margin:0 0 6px;
+    background:linear-gradient(90deg,#fff, var(--cyan) 60%, var(--nebula));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 4px;max-width:56ch;}
+  .sub2{color:var(--muted);font-size:12.5px;margin:0 0 20px;font-style:italic;}
+
+  .traj{position:relative;height:40px;margin:0 0 22px;border-top:1px dashed var(--line);}
+  .traj-rocket{position:absolute;top:-13px;left:0%;font-size:20px;transform:translateX(-50%) rotate(90deg);transition:left .5s cubic-bezier(.3,.9,.4,1);filter:drop-shadow(0 0 6px rgba(255,122,69,.7));}
+  .traj-label{position:absolute;top:8px;right:0;font-size:11px;color:var(--muted);letter-spacing:.05em;}
+
+  .panel{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 18px 16px;
+    margin-bottom:16px;
+    position:relative;
+  }
+  .panel::before{
+    content:attr(data-tag);
+    position:absolute;top:-9px;left:14px;
+    background:var(--void);
+    padding:0 8px;
+    font-family:'Orbitron',sans-serif;
+    font-size:9.5px;letter-spacing:.1em;
+    color:var(--nebula);
+    text-transform:uppercase;
+    max-width:calc(100% - 28px);
+  }
+
+  label.field-label{display:block;font-size:13.5px;font-weight:600;color:var(--star);margin-bottom:8px;}
+
+  input[type=text], textarea{
+    width:100%;background:#080b1a;border:1px solid var(--line);border-radius:9px;
+    padding:11px 12px;color:var(--star);font-family:'Space Grotesk',sans-serif;font-size:14.5px;resize:vertical;
+  }
+  input[type=text]:focus, textarea:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan);}
+  textarea{min-height:64px;}
+
+  .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;}
+  @media(max-width:520px){.row3{grid-template-columns:1fr;}}
+
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;}
+
+  .statement{border-top:1px solid var(--line);padding:14px 0;}
+  .statement:first-of-type{border-top:none;padding-top:2px;}
+  .stmt-text{font-size:13.5px;line-height:1.4;margin-bottom:9px;color:var(--star);}
+  .stmt-text .n{color:var(--flame);font-family:'Orbitron',sans-serif;font-size:11px;margin-right:6px;}
+
+  .scale5{display:flex;gap:8px;}
+  .scale5 .opt{position:relative;}
+  .scale5 input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .scale5 label{
+    display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--line);background:#0b0f22;
+    font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--muted);
+    cursor:pointer;transition:.15s;
+  }
+  .scale5 label:hover{border-color:var(--cyan);color:var(--cyan);}
+  .scale5 input:checked + label{
+    background:linear-gradient(135deg,var(--nebula),var(--cyan));
+    border-color:transparent;color:#050615;
+    box-shadow:0 0 12px rgba(63,216,224,.45);
+  }
+  .stars-scale{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:5px;max-width:214px;}
+
+  .req{color:var(--flame);}
+
+  button#launchBtn{
+    width:100%;background:linear-gradient(90deg,var(--flame),var(--gold));border:none;border-radius:12px;
+    color:#1a0e02;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:.06em;font-size:15px;
+    padding:16px;cursor:pointer;margin-top:6px;box-shadow:0 6px 24px rgba(255,122,69,.28);transition:transform .12s;
+  }
+  button#launchBtn:hover{transform:translateY(-1px);}
+  button#launchBtn:active{transform:translateY(1px);}
+  button#launchBtn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .err{color:var(--flame);font-size:12.5px;margin-top:8px;display:none;}
+
+  #confirm{display:none;text-align:center;padding:50px 20px;}
+  #confirm .badge{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:34px;background:radial-gradient(circle,rgba(78,230,160,.25),transparent 70%);border:1px solid var(--ok);}
+  #confirm h2{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--ok);margin:0 0 8px;}
+  #confirm p{color:var(--muted);font-size:14px;}
+
+  .ground{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;text-align:center;}
+  .ground a{color:var(--muted);font-size:11.5px;letter-spacing:.05em;cursor:pointer;text-decoration:underline;}
+  #adminPanel{display:none;margin-top:14px;}
+  #adminPanel input[type=password]{max-width:220px;display:inline-block;}
+  #adminPanel button{background:var(--panel-2);border:1px solid var(--line);color:var(--star);padding:10px 16px;border-radius:9px;font-size:13px;cursor:pointer;margin-top:10px;}
+  #adminStatus{font-size:12px;color:var(--muted);margin-top:8px;}
+
+  .legend{font-size:11.5px;color:var(--muted);background:#0b0f22;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:16px;line-height:1.6;}
+  .legend b{color:var(--star);}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="wrap">
+
+  <div id="formView">
+    <div class="beacon"><span class="dot"></span> LIVE TRANSMISSION · KSV ASTRO CLUB</div>
+    <h1>Level 1 Parent Feedback</h1>
+    <p class="sub">As we conclude Level 1 of the Astro Club (in association with Open Space Foundation), we'd value your detailed feedback across the program.</p>
+    <p class="sub2">Please rate each statement on the scale provided.</p>
+
+    <div class="traj">
+      <span class="traj-rocket" id="trajRocket">🚀</span>
+      <span class="traj-label" id="trajLabel">Checkpoint 0 / 26</span>
+    </div>
+
+    <form id="feedbackForm" novalidate>
+
+      <div class="panel" data-tag="Crew Details">
+        <div class="row3">
+          <div>
+            <label class="field-label">Student's Name <span class="req">*</span></label>
+            <input type="text" name="studentName" required>
+          </div>
+          <div>
+            <label class="field-label">Class &amp; Section <span class="req">*</span></label>
+            <input type="text" name="classSection" placeholder="e.g. IX - B" required>
+          </div>
+          <div>
+            <label class="field-label">Date <span class="req">*</span></label>
+            <input type="text" name="dateField" placeholder="DD/MM/YYYY" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend"><b>Rating scale:</b> 1 = Strongly Disagree/Poor &nbsp; 2 = Disagree/Fair &nbsp; 3 = Neutral/Good &nbsp; 4 = Agree/Very Good &nbsp; 5 = Strongly Agree/Excellent</div>
+
+      <div id="sectionsContainer"></div>
+
+      <div class="panel" data-tag="Optional Comments">
+        <label class="field-label">Any new places you would suggest for future trips related to Astro Club activities?</label>
+        <textarea name="c_places" style="margin-bottom:14px;"></textarea>
+        <label class="field-label">What is one thing you would like us to continue doing?</label>
+        <textarea name="c_continue" style="margin-bottom:14px;"></textarea>
+        <label class="field-label">What is one thing you feel we should improve or add next year?</label>
+        <textarea name="c_improve"></textarea>
+      </div>
+
+      <div class="err" id="errMsg">⚠ Please rate every statement and complete the required fields (marked *) before launch.</div>
+      <button type="submit" id="launchBtn">🚀 Launch Response</button>
+    </form>
+  </div>
+
+  <div id="confirm">
+    <div class="badge">✅</div>
+    <h2>Transmission Received</h2>
+    <p>Thank you — your feedback has successfully reached Ground Control.<br>KSV Astro Club appreciates your time.</p>
+  </div>
+
+  <div class="ground">
+    <a id="groundToggle">Ground Control Access (Staff Only)</a>
+    <div id="adminPanel">
+      <div>
+        <input type="password" id="adminPass" placeholder="Passcode">
+        <button id="adminUnlock">Unlock</button>
+      </div>
+      <div id="adminStatus"></div>
+      <button id="downloadCsv" style="display:none;">⬇ Download All Responses (CSV)</button>
+      <a id="sheetLink" href="https://docs.google.com/spreadsheets/d/10mt69VKHd-9t2k80MNW1GNGk0UY-rqQyFNeRGj4pO-g/edit?usp=sharing" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--star);padding:10px 16px;border-radius:9px;font-size:13px;text-decoration:none;">📊 Open Google Sheet</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- data: sections & statements (from the official Level 1 questionnaire) ----------
+  const SECTIONS = [
+    { tag: "Section A · Program Awareness & Exposure", items: [
+      {n:1, t:"The school's initiative for Astro club is appreciated"},
+      {n:2, t:"My child's exposure to Astrophysics has significantly increased after completing the program"},
+      {n:3, t:"The program met the expectations I had when enrolling my child"},
+      {n:4, t:"Communication from the school/Open Space Foundation on schedules, levels, and requirements was clear throughout the year"},
+    ]},
+    { tag: "Section B · Learning Outcomes & Knowledge Gain", items: [
+      {n:5, t:"My child has gained good knowledge with regard to space, astronomy, and related concepts"},
+      {n:6, t:"My child was able to explain or share what they learned with family members at home"},
+      {n:7, t:"The year-long, level-based structure helped my child build knowledge progressively"},
+    ]},
+    { tag: "Section C · Practical / Hands-on Experience", items: [
+      {n:8, t:"I am satisfied with the practical (hands-on experience) classes conducted during the program"},
+      {n:9, t:"The hands-on sessions helped my child understand theoretical concepts better"},
+      {n:10, t:"The frequency of practical/hands-on sessions was adequate"},
+    ]},
+    { tag: "Section D · Trips & Field Visits", items: [
+      {n:11, t:"The ISRO – Trivandrum trip added value to my child's learning"},
+      {n:12, t:"At Priyadarshini Museum, children explored science, space, and technology through interactive exhibits that inspired curiosity and learning"},
+      {n:13, t:"The organization, safety, and supervision during trips was satisfactory"},
+    ]},
+    { tag: "Section E · Skill Development", items: [
+      {n:14, t:"My child has developed better public speaking/presentation skills through this program"},
+      {n:15, t:"My child has shown improved confidence and curiosity as a result of the club"},
+      {n:16, t:"My child has developed better teamwork/collaboration skills through group activities"},
+    ]},
+    { tag: "Section F · Change in Perspective & Interest", items: [
+      {n:17, t:"My child's perspective on looking into space (Moon, Sun, Stars) has changed positively"},
+      {n:18, t:"My child has shown increased interest in choosing Aerospace/Astrophysics/Space-related studies as a core subject"},
+      {n:19, t:"My child would be interested in pursuing an advanced/Level 3 program, if offered"},
+    ]},
+    { tag: "Section G · Graduation Ceremony & Program Closure", items: [
+      {n:20, t:"I felt positive about the Graduation Ceremony"},
+      {n:21, t:"The ceremony appropriately recognized my child's year-long effort and achievement"},
+    ]},
+    { tag: "Section H · Overall Satisfaction", items: [
+      {n:22, t:"My expectations of the teaching in the Astro Club were fulfilled"},
+      {n:23, t:"Overall, I am satisfied with the Astro Club program"},
+      {n:24, t:"I would recommend the Astro Club to other parents"},
+    ]},
+  ];
+
+  const container = document.getElementById('sectionsContainer');
+  SECTIONS.forEach(sec=>{
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.setAttribute('data-tag', sec.tag);
+    sec.items.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'statement';
+      const name = 'rating_' + item.n;
+      let scaleHtml = '';
+      for(let v=1; v<=5; v++){
+        scaleHtml += `<div class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${v}</label></div>`;
+      }
+      row.innerHTML = `
+        <div class="stmt-text"><span class="n">${item.n}</span>${item.t} <span class="req">*</span></div>
+        <div class="scale5" data-q="${name}">${scaleHtml}</div>
+        <div class="stars-scale"><span>Strongly<br>Disagree</span><span>Disagree</span><span>Neutral</span><span>Agree</span><span>Strongly<br>Agree</span></div>
+      `;
+      panel.appendChild(row);
+    });
+    container.appendChild(panel);
+  });
+
+  // ---------- starfield background ----------
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){ canvas.width = window.innerWidth; canvas.height = document.body.scrollHeight; }
+  function initStars(){
+    stars = [];
+    const count = Math.floor((canvas.width * canvas.height) / 9000);
+    for(let i=0;i<count;i++){
+      stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.3 + 0.2, phase: Math.random()*Math.PI*2, speed: 0.01 + Math.random()*0.02 });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){
+      s.phase += s.speed;
+      const alpha = 0.35 + Math.sin(s.phase)*0.35 + 0.3;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(240,244,255,${Math.min(alpha,1)})`; ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', ()=>{ resize(); initStars(); });
+  setTimeout(()=>{ resize(); initStars(); draw(); }, 60);
+  new ResizeObserver(()=>{ resize(); }).observe(document.body);
+
+  // ---------- progress + validation ----------
+  const form = document.getElementById('feedbackForm');
+  const trajRocket = document.getElementById('trajRocket');
+  const trajLabel = document.getElementById('trajLabel');
+  const requiredTextFields = ['studentName','classSection','dateField'];
+  const totalRequired = requiredTextFields.length + 24; // 3 crew fields + 24 ratings
+
+  function updateProgress(){
+    let filled = 0;
+    requiredTextFields.forEach(n=>{ if(form.elements[n] && form.elements[n].value.trim()!=='') filled++; });
+    for(let i=1;i<=24;i++){ if(form.querySelector(`input[name="rating_${i}"]:checked`)) filled++; }
+    const pct = Math.min(100, (filled/totalRequired)*100);
+    trajRocket.style.left = pct + '%';
+    trajLabel.textContent = `Checkpoint ${filled} / ${totalRequired}`;
+  }
+  form.addEventListener('input', updateProgress);
+  form.addEventListener('change', updateProgress);
+  updateProgress();
+
+  function csvEscape(v){
+    if(v===undefined||v===null) v='';
+    v = String(v).replace(/"/g,'""');
+    return `"${v}"`;
+  }
+
+  // ---------- Google Sheet sync (Apps Script web app) ----------
+  const SHEET_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKA9vQ3k9pm6xPm0cfxoLC0whwe2dA-BS3aSrruN2INCEbp0jyOs0eA04yAbC6FP7m/exec';
+
+  async function submitToSheet(data){
+    // The Apps Script expects JSON (it does JSON.parse(e.postData.contents)).
+    // Apps Script web apps don't return CORS headers, so we use 'no-cors' mode
+    // and a 'text/plain' content-type to avoid a preflight OPTIONS request —
+    // Apps Script still receives the raw JSON string in e.postData.contents.
+    // This means we can't read back a success/failure status — fire-and-forget.
+    try{
+      await fetch(SHEET_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      });
+    }catch(err){
+      console.warn('Sheet sync request failed:', err);
+    }
+  }
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const errMsg = document.getElementById('errMsg');
+    let missing = false;
+    requiredTextFields.forEach(n=>{ if(!form.elements[n].value || form.elements[n].value.trim()==='') missing = true; });
+    for(let i=1;i<=24;i++){ if(!form.querySelector(`input[name="rating_${i}"]:checked`)) missing = true; }
+    if(missing){ errMsg.style.display='block'; window.scrollTo({top:0,behavior:'smooth'}); return; }
+    errMsg.style.display='none';
+
+    const launchBtn = document.getElementById('launchBtn');
+    launchBtn.disabled = true;
+    launchBtn.textContent = '🚀 Transmitting...';
+
+    const data = {};
+    new FormData(form).forEach((val,key)=>{ data[key] = val; });
+    data.submittedAt = new Date().toISOString();
+    data.level = 'Level 1';
+
+    const key = 'response:' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+
+    try{
+      // The Sheet submission is the source of truth now; the local storage
+      // backup only works inside Claude's artifact preview, so its failure
+      // (e.g. when this file is hosted as a plain webpage) must not block
+      // the confirmation screen or make parents think their response failed.
+      await submitToSheet(data);
+      try{ await window.storage.set(key, JSON.stringify(data), true); }catch(storageErr){ /* not available outside Claude preview, ignore */ }
+      document.getElementById('formView').style.display = 'none';
+      document.getElementById('confirm').style.display = 'block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }catch(err){
+      launchBtn.disabled = false;
+      launchBtn.textContent = '🚀 Launch Response';
+      errMsg.textContent = '⚠ Transmission failed — please check your connection and try again.';
+      errMsg.style.display = 'block';
+    }
+  });
+
+  // ---------- ground control (admin export) ----------
+  const ADMIN_PASSCODE = 'ASTRO2026'; // change this string to set your own passcode
+
+  document.getElementById('groundToggle').addEventListener('click', ()=>{
+    const p = document.getElementById('adminPanel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.getElementById('adminUnlock').addEventListener('click', async ()=>{
+    const status = document.getElementById('adminStatus');
+    const val = document.getElementById('adminPass').value;
+    if(val !== ADMIN_PASSCODE){
+      status.textContent = '✗ Incorrect passcode.'; status.style.color = 'var(--flame)'; return;
+    }
+    status.textContent = 'Unlocked. Ready to download.'; status.style.color = 'var(--ok)';
+    document.getElementById('downloadCsv').style.display = 'inline-block';
+    document.getElementById('sheetLink').style.display = 'inline-block';
+  });
+
+  document.getElementById('downloadCsv').addEventListener('click', async ()=>{
+    const status = document.getElementById('adminStatus');
+    status.textContent = 'Fetching responses...'; status.style.color = 'var(--muted)';
+    try{
+      const listResult = await window.storage.list('response:', true);
+      const keys = (listResult && listResult.keys) ? listResult.keys : [];
+      if(keys.length === 0){ status.textContent = 'No responses received yet.'; return; }
+      const rows = [];
+      for(const k of keys){
+        try{ const r = await window.storage.get(k, true); if(r && r.value) rows.push(JSON.parse(r.value)); }catch(e){}
+      }
+      const ratingCols = Array.from({length:24}, (_,i)=>'rating_'+(i+1));
+      const columns = ['submittedAt','studentName','classSection','dateField', ...ratingCols, 'c_places','c_continue','c_improve'];
+      const header = columns.join(',');
+      const lines = rows.map(r => columns.map(c=>csvEscape(r[c])).join(','));
+      const csv = header + '\n' + lines.join('\n');
+
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `astro_club_feedback_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      status.textContent = `✓ Downloaded ${rows.length} response(s).`; status.style.color = 'var(--ok)';
+    }catch(err){
+      status.textContent = 'Could not fetch responses. Try again.'; status.style.color = 'var(--flame)';
+    }
+  });
+</script>
+
+</body>
+</html>
